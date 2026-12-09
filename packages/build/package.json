@@ -1,0 +1,18 @@
+{
+  "name": "@lvce-editor/issues-view-build",
+  "version": "0.0.0-dev",
+  "description": "Build, static export and browser tests for the GitHub issues worker",
+  "type": "module",
+  "scripts": {
+    "install:chromium": "playwright install chromium"
+  },
+  "author": "Lvce Editor",
+  "license": "MIT",
+  "devDependencies": {
+    "@lvce-editor/package-extension": "^3.7.0",
+    "@types/node": "^26.6.6",
+    "esbuild": "^0.28.2",
+    "playwright": "1.65.1"
+  },
+  "private": true
+}

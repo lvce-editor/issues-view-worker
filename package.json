@@ -1,0 +1,41 @@
+{
+  "name": "@lvce-editor/issues-view-worker-monorepo",
+  "version": "0.0.0-dev",
+  "description": "GitHub issues worker monorepo for LVCE Editor",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "node packages/build/src/build.ts",
+    "build:extension": "node packages/build/src/build-extension.ts",
+    "build:static": "node packages/build/src/build-static.ts",
+    "check:package": "cd dist && npm pack --dry-run",
+    "dev": "npm run build:extension && npm run dev --workspace=@lvce-editor/issues-view-server",
+    "e2e": "node packages/build/src/run-e2e.ts",
+    "e2e:headless": "node packages/build/src/run-e2e.ts --headless",
+    "format": "prettier --write .",
+    "knip": "knip",
+    "lint": "eslint . && prettier --check .",
+    "test": "npm test --workspaces --if-present",
+    "type-check": "tsc -b"
+  },
+  "author": "Lvce Editor",
+  "license": "MIT",
+  "devDependencies": {
+    "@lvce-editor/eslint-config": "^19.1.0",
+    "eslint": "10.15.0",
+    "knip": "^6.48.0",
+    "prettier": "^4.0.0-alpha.13",
+    "typescript": "^6.0.3"
+  },
+  "prettier": {
+    "printWidth": 150,
+    "semi": false,
+    "singleQuote": true
+  },
+  "private": true,
+  "overrides": {
+    "@lvce-editor/rpc": "6.24.0"
+  }
+}

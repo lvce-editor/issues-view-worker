@@ -1,0 +1,487 @@
+.GitHubIssuesView {
+  color-scheme: light;
+  --GitHubCanvas: #ffffff;
+  --GitHubCanvasSubtle: #f6f8fa;
+  --GitHubBorder: #d0d7de;
+  --GitHubBorderMuted: #d8dee4;
+  --GitHubForeground: #1f2328;
+  --GitHubMuted: #59636e;
+  --GitHubAccent: #0969da;
+  --GitHubOpen: #1a7f37;
+  --GitHubDone: #8250df;
+  --GitHubNotPlanned: #59636e;
+  --GitHubProgress: #9a6700;
+  --GitHubDanger: #d1242f;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  /* Keep the toolbar below Electron's native window controls. */
+  border-block-start: env(titlebar-area-height, 0px) solid var(--GitHubCanvas);
+  color: var(--GitHubForeground);
+  background: var(--GitHubCanvas);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.GitHubIssuesContent {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.GitHubIssuesView *,
+.GitHubIssuesView *::before {
+  box-sizing: border-box;
+}
+.GitHubIssuesToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 24px;
+  border-block-end: 1px solid var(--GitHubBorderMuted);
+}
+.GitHubIssuesHeading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.GitHubRepositoryIcon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: var(--GitHubMuted);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.71 1.71.75.75 0 0 1-1.07 1.05A2.5 2.5 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.71A2.5 2.5 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.09a.25.25 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+.GitHubIssuesTitle {
+  margin: 0;
+  overflow: hidden;
+  font-size: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.GitHubRepositoryLink {
+  color: inherit;
+  text-decoration: none;
+}
+.GitHubRepositoryLink:hover {
+  color: var(--GitHubAccent);
+  text-decoration: underline;
+}
+.GitHubIssuesActions,
+.GitHubRepositoryForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.GitHubInput {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--GitHubBorder);
+  border-radius: 6px;
+  color: var(--GitHubForeground);
+  background: var(--GitHubCanvas);
+  font: inherit;
+}
+.GitHubInput:focus {
+  border-color: var(--GitHubAccent);
+  outline: 2px solid var(--GitHubAccent);
+  outline-offset: -1px;
+}
+.GitHubFilterInput {
+  width: min(320px, 60vw);
+}
+.GitHubRepositoryInput {
+  width: 220px;
+}
+.GitHubButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--GitHubBorder);
+  border-radius: 6px;
+  color: var(--GitHubForeground);
+  background: var(--GitHubCanvasSubtle);
+  font: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+.GitHubButton:hover {
+  background: #eff2f5;
+}
+.GitHubButton:disabled {
+  color: var(--GitHubMuted);
+  cursor: default;
+}
+.GitHubPrimaryButton {
+  border-color: rgb(31 35 40 / 15%);
+  color: #ffffff;
+  background: #1f883d;
+}
+.GitHubPrimaryButton:hover {
+  background: #1c8139;
+}
+.GitHubStatus,
+.GitHubError {
+  margin: 16px 24px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--GitHubBorder);
+  border-radius: 6px;
+  background: var(--GitHubCanvasSubtle);
+}
+.GitHubError {
+  border-color: rgb(255 129 130 / 40%);
+  color: var(--GitHubDanger);
+  background: #ffebe9;
+}
+.GitHubIssuesBoard {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  min-height: 0;
+  padding: 16px 24px;
+  overflow: auto;
+}
+.GitHubIssuesColumn {
+  display: flex;
+  flex: 0 0 350px;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--GitHubBorderMuted);
+  border-radius: 6px;
+  background: var(--GitHubCanvasSubtle);
+}
+.GitHubIssuesColumnHeader {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  column-gap: 8px;
+  padding: 8px 16px 4px;
+}
+.GitHubIssuesColumnDot {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--GitHubOpen);
+  border-radius: 50%;
+  background: #dafbe1;
+}
+.GitHubIssuesColumn-in-progress .GitHubIssuesColumnDot {
+  border-color: var(--GitHubProgress);
+  background: #fff8c5;
+}
+.GitHubIssuesColumn-done .GitHubIssuesColumnDot {
+  border-color: var(--GitHubDone);
+  background: #fbefff;
+}
+.GitHubIssuesColumnTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.GitHubIssuesColumnCount {
+  justify-self: start;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 2em;
+  color: var(--GitHubForeground);
+  background: rgb(129 139 152 / 18%);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: center;
+}
+.GitHubIssuesColumnDescription {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--GitHubMuted);
+  font-size: 12px;
+}
+.GitHubIssuesColumnItems {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 8px;
+  overflow: auto;
+}
+.GitHubIssuesColumnEmpty {
+  padding: 8px;
+  color: var(--GitHubMuted);
+  font-size: 12px;
+  text-align: center;
+}
+.GitHubIssueCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--GitHubBorder);
+  border-radius: 6px;
+  color: inherit;
+  background: var(--GitHubCanvas);
+  box-shadow: 0 1px 0 rgb(31 35 40 / 4%);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.GitHubIssueCard:hover {
+  border-color: #afb8c1;
+}
+.GitHubIssueCard:focus-visible {
+  outline: 2px solid var(--GitHubAccent);
+  outline-offset: -2px;
+}
+.GitHubIssueCardMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--GitHubMuted);
+  font-size: 12px;
+}
+.GitHubIssueCardTitle {
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+.GitHubIssueCardLabels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.GitHubIssueCardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--GitHubMuted);
+  font-size: 12px;
+}
+.GitHubIssueCardAssignees {
+  display: flex;
+}
+.GitHubIssueCardAssignees .GitHubAvatar + .GitHubAvatar {
+  margin-inline-start: -4px;
+}
+.GitHubIssueIcon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: var(--GitHubOpen);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z'/%3E%3Cpath d='M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+.GitHubIssueIconClosed {
+  background: var(--GitHubDone);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.28 6.78a.75.75 0 0 0-1.06-1.06L7.25 8.69 5.78 7.22a.75.75 0 0 0-1.06 1.06l2 2a.75.75 0 0 0 1.06 0Z'/%3E%3Cpath d='M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0Zm-1.5 0a6.5 6.5 0 1 0-13 0 6.5 6.5 0 0 0 13 0Z'/%3E%3C/svg%3E");
+}
+.GitHubIssueIconNotPlanned {
+  background: var(--GitHubNotPlanned);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 0 0 10.52 5.11L2.89 3.98A6.47 6.47 0 0 0 1.5 8Zm3.47-5.11 9.13 9.13A6.5 6.5 0 0 0 4.97 2.89Z'/%3E%3C/svg%3E");
+}
+.GitHubLabel {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 7px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 2em;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.GitHubLabelDefault {
+  border-color: var(--GitHubBorder);
+  color: var(--GitHubMuted);
+  background: var(--GitHubCanvas);
+}
+.GitHubAvatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--GitHubCanvas);
+  object-fit: cover;
+}
+.GitHubAvatarFallback {
+  color: #ffffff;
+  background: var(--GitHubMuted);
+  font-size: 11px;
+  text-transform: uppercase;
+}
+.GitHubWelcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: auto;
+  padding: 48px 24px;
+  text-align: center;
+}
+.GitHubWelcomeTitle {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+.GitHubWelcomeDescription {
+  margin: 0;
+  color: var(--GitHubMuted);
+}
+.GitHubIssueDialogOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 48px 24px;
+  overflow: auto;
+  background: rgb(31 35 40 / 50%);
+}
+.GitHubIssueDialog {
+  display: flex;
+  flex-direction: column;
+  width: min(960px, 100%);
+  border-radius: 12px;
+  background: var(--GitHubCanvas);
+  box-shadow: 0 8px 24px rgb(66 74 83 / 30%);
+}
+.GitHubIssueDialogHeader {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  padding: 16px 24px;
+  border-block-end: 1px solid var(--GitHubBorderMuted);
+}
+.GitHubIssueDialogTitle {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.GitHubIssueDialogNumber {
+  color: var(--GitHubMuted);
+  font-weight: 300;
+}
+.GitHubIssueDialogClose {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--GitHubMuted);
+  background: transparent;
+  font-size: 20px;
+  cursor: pointer;
+}
+.GitHubIssueDialogClose:hover {
+  background: var(--GitHubCanvasSubtle);
+}
+.GitHubIssueDialogMeta {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 8px;
+  color: var(--GitHubMuted);
+}
+.GitHubStateBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: 2em;
+  color: #ffffff;
+  font-weight: 500;
+  line-height: 32px;
+}
+.GitHubStateBadgeOpen {
+  background: var(--GitHubOpen);
+}
+.GitHubStateBadgeClosed {
+  background: var(--GitHubDone);
+}
+.GitHubStateBadgeNotPlanned {
+  background: var(--GitHubNotPlanned);
+}
+.GitHubIssueDialogContent {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 24px;
+  padding: 16px 24px 24px;
+}
+.GitHubIssueBody {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--GitHubBorder);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.GitHubIssueBodyText {
+  white-space: pre-wrap;
+}
+.GitHubIssueBodyEmpty {
+  margin: 0;
+  color: var(--GitHubMuted);
+  font-style: italic;
+}
+.GitHubIssueBody img {
+  max-width: 100%;
+}
+.GitHubIssueBody pre {
+  padding: 16px;
+  overflow: auto;
+  border-radius: 6px;
+  background: var(--GitHubCanvasSubtle);
+}
+.GitHubIssueDialogSidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.GitHubIssueDialogSidebarSection {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-block-end: 12px;
+  border-block-end: 1px solid var(--GitHubBorderMuted);
+}
+.GitHubIssueDialogSidebarTitle {
+  margin: 0;
+  color: var(--GitHubMuted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.GitHubIssueDialogUser {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.GitHubIssueDialogNone {
+  color: var(--GitHubMuted);
+}
+@media (max-width: 720px) {
+  .GitHubIssuesBoard {
+    flex-direction: column;
+  }
+  .GitHubIssuesColumn {
+    flex-basis: auto;
+  }
+  .GitHubIssueDialogContent {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

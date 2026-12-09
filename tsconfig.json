@@ -1,0 +1,11 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/issues-view-worker"
+    },
+    {
+      "path": "./packages/build"
+    }
+  ]
+}
