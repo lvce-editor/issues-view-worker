@@ -29,6 +29,7 @@ export const viewId = 'github.views.issues'
 
 export interface IssuesHost {
   readonly client: GitHubClient
+  readonly delay: (milliseconds: number) => Promise<void>
   readonly execute: typeof executeCommand
   readonly now: () => number
   readonly renderMarkdown: (markdown: string) => Promise<Node>
@@ -36,6 +37,11 @@ export interface IssuesHost {
 
 const defaultHost: IssuesHost = {
   client: createGitHubClient(),
+  delay: async (milliseconds: number): Promise<void> => {
+    const { promise, resolve } = Promise.withResolvers<void>()
+    setTimeout(resolve, milliseconds)
+    await promise
+  },
   execute: executeCommand,
   now: Date.now,
   renderMarkdown: markdownToVirtualDom,
@@ -46,6 +52,10 @@ interface IssuesViewInstance extends VirtualDomViewInstance {
   readonly handleDialogKeyDown: (key: unknown) => Promise<void>
   readonly whenIdle: () => Promise<void>
 }
+
+// Background work can finish before the editor has mounted the view, and the
+// editor drops rerender requests for views it has not mounted yet.
+const rerenderDelays = [0, 50, 100, 200, 400, 800, 1600, 3200]
 
 const getHref = async (host: IssuesHost): Promise<string> => {
   try {
@@ -108,10 +118,21 @@ export const createInstance = async (host: IssuesHost, context?: ViewContext): P
   let pending: Promise<void> = Promise.resolve()
   let markdownGeneration = 0
   let lastSelectedIssueNumber: number | undefined
+  let stateVersion = 0
+  let renderedVersion = 0
 
+  // Keeps asking for a render until one has picked up the latest background change.
   const requestRerender = async (): Promise<void> => {
-    if (disposed) return
-    await context?.requestRerender()
+    const version = ++stateVersion
+    for (const delay of rerenderDelays) {
+      if (delay > 0) await host.delay(delay)
+      if (disposed || stateVersion !== version || renderedVersion >= version) return
+      try {
+        await context?.requestRerender()
+      } catch {
+        // The view may not be mounted yet; try again.
+      }
+    }
   }
 
   const track = (promise: Readonly<Promise<void>>): void => {
@@ -281,7 +302,10 @@ export const createInstance = async (host: IssuesHost, context?: ViewContext): P
           break
       }
     },
-    render: () => render(state),
+    render: (): Node => {
+      renderedVersion = stateVersion
+      return render(state)
+    },
     renderFocus: (oldContext: Readonly<Record<string, boolean>>, newContext: Readonly<Record<string, boolean>>): string => {
       if (oldContext.issueDialogOpen === newContext.issueDialogOpen) return ''
       if (newContext.issueDialogOpen) return '.GitHubIssueDialog'
