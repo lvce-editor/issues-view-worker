@@ -104,9 +104,17 @@ const fulfillGitHub = async (route: Route, requests: string[]): Promise<void> =>
   })
 }
 
+// Printed when a scenario fails, to diagnose lost workbench renders.
+const consoleMessages: string[] = []
+
 const createContext = async (browser: Browser, requests: string[]): Promise<BrowserContext> => {
   const context = await browser.newContext({
     viewport: { height: 800, width: 1280 },
+  })
+  context.on('console', (message) => {
+    if (message.type() === 'error' || message.type() === 'warning') {
+      consoleMessages.push(`${message.type()}: ${message.text().slice(0, 500)}`)
+    }
   })
   await context.route('https://api.github.com/**', (route) => fulfillGitHub(route, requests))
   await context.route('https://avatars.githubusercontent.com/**', (route) => route.fulfill({ body: pixel, contentType: 'image/png' }))
@@ -165,6 +173,8 @@ const testBoard = async (browser: Browser, baseUrl: string): Promise<void> => {
     await dialog.getByText('December').waitFor()
     assert.equal(await dialog.getByRole('link', { name: 'Open on GitHub' }).getAttribute('href'), 'https://github.com/lvce-editor/example/issues/2')
     await page.waitForURL((url) => url.hash === '#lvce-editor/example/issues/2')
+    // The dialog takes focus so that Escape reaches it.
+    await page.waitForFunction(() => document.activeElement?.closest('[role="dialog"]') !== null)
     await page.keyboard.press('Escape')
     await dialog.waitFor({ state: 'detached' })
     await page.waitForURL((url) => url.hash === '#lvce-editor/example')
@@ -232,6 +242,11 @@ const testRepositoryPicker = async (browser: Browser, baseUrl: string): Promise<
 }
 
 export const testIssuesView = async (browser: Browser, baseUrl: string): Promise<void> => {
-  await testBoard(browser, baseUrl)
-  await testRepositoryPicker(browser, baseUrl)
+  try {
+    await testBoard(browser, baseUrl)
+    await testRepositoryPicker(browser, baseUrl)
+  } catch (error) {
+    process.stderr.write(`Browser console:\n${consoleMessages.join('\n')}\n`)
+    throw error
+  }
 }

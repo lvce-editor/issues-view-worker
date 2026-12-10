@@ -58,6 +58,7 @@ const createHarness = (href: string, loadIssues?: GitHubClient['loadIssues'], st
             return [issue(1), issue(2, { assignees: [{ avatarUrl: '', login: 'a' }] })]
           }),
       },
+      delay: async () => {},
       execute: async (id: string, ...args: readonly unknown[]): Promise<unknown> => {
         calls.push([id, ...args])
         if (id === 'Layout.getHref') return harness.href
@@ -269,6 +270,43 @@ test('ignores results after disposal and aborted loads', async () => {
   resolve([issue(1)])
   await instance.whenIdle()
   expect(instance.getState().loaded).toBe(false)
+})
+
+test('asks again for a render when the editor has not mounted the view yet', async () => {
+  const { promise, resolve } = Promise.withResolvers<readonly GitHubIssue[]>()
+  const harness = createHarness(`${base}#lvce-editor/example`, () => promise)
+  let requests = 0
+  const context: ViewContext = {
+    ...harness.context,
+    requestRerender: async () => {
+      requests++
+      if (requests === 1) throw new Error('view not mounted')
+      // The editor ignores the second request and handles the third.
+      if (requests === 3) await instance.render()
+    },
+  }
+  const instance = await createInstance(harness.host, context)
+  resolve([issue(1)])
+  await instance.whenIdle()
+  expect(instance.getState().loaded).toBe(true)
+  expect(requests).toBe(3)
+})
+
+test('stops asking for renders after the view is disposed', async () => {
+  const { promise, resolve } = Promise.withResolvers<readonly GitHubIssue[]>()
+  const harness = createHarness(`${base}#lvce-editor/example`, () => promise)
+  let requests = 0
+  const context: ViewContext = {
+    ...harness.context,
+    requestRerender: async () => {
+      requests++
+      instance.dispose?.()
+    },
+  }
+  const instance = await createInstance(harness.host, context)
+  resolve([issue(1)])
+  await instance.whenIdle()
+  expect(requests).toBe(1)
 })
 
 test('works without URL commands', async () => {
