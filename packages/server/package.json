@@ -1,0 +1,14 @@
+{
+  "name": "@lvce-editor/issues-view-server",
+  "version": "0.0.0-dev",
+  "type": "module",
+  "scripts": {
+    "dev": "node ../../node_modules/@lvce-editor/server/bin/server.js --only-extension=../issues-view-worker"
+  },
+  "author": "Lvce Editor",
+  "license": "MIT",
+  "dependencies": {
+    "@lvce-editor/server": "0.128.9"
+  },
+  "private": true
+}

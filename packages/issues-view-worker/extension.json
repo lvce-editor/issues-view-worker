@@ -1,0 +1,30 @@
+{
+  "id": "builtin.issues-view",
+  "name": "GitHub Issues",
+  "icon": "media/issues-view.svg",
+  "workerName": "Issues View Worker",
+  "description": "Independent GitHub issues boards for LVCE Editor",
+  "repository": "https://github.com/lvce-editor/issues-view-worker",
+  "browser": "dist/issuesViewWorkerMain.js",
+  "contentSecurityPolicy": ["default-src 'none'", "script-src 'self'", "img-src data: https:", "connect-src https://api.github.com"],
+  "isolated": true,
+  "categories": ["Other"],
+  "activation": ["onCommand:github.showIssues", "onView:github.views.issues"],
+  "commands": [
+    {
+      "id": "github.showIssues",
+      "label": "GitHub: Show Issues"
+    }
+  ],
+  "views": [
+    {
+      "css": "media/issues-view.css",
+      "displayName": "GitHub Issues",
+      "id": "github.views.issues",
+      "title": "GitHub Issues",
+      "icon": "media/issues-view.svg",
+      "kind": "virtualDom",
+      "showSideBarHeader": false
+    }
+  ]
+}
