@@ -23,7 +23,7 @@
   "author": "Lvce Editor",
   "license": "MIT",
   "devDependencies": {
-    "@lvce-editor/eslint-config": "^19.1.0",
+    "@lvce-editor/eslint-config": "^19.4.0",
     "eslint": "10.15.0",
     "knip": "^6.48.0",
     "prettier": "^4.0.0-alpha.13",
@@ -34,8 +34,5 @@
     "semi": false,
     "singleQuote": true
   },
-  "private": true,
-  "overrides": {
-    "@lvce-editor/rpc": "6.24.0"
-  }
+  "private": true
 }
