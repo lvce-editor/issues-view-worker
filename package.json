@@ -34,8 +34,5 @@
     "semi": false,
     "singleQuote": true
   },
-  "private": true,
-  "overrides": {
-    "@lvce-editor/rpc": "6.24.0"
-  }
+  "private": true
 }
