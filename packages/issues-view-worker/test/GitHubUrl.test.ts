@@ -16,10 +16,10 @@ test('builds the github route from the asset directory', () => {
 })
 
 test('parses repository input forms', () => {
-  expect(parseRepositoryInput(' lvce-editor/lvce-editor ')).toEqual(repository)
-  expect(parseRepositoryInput('lvce-editor')).toEqual(repository)
-  expect(parseRepositoryInput('https://github.com/lvce-editor/lvce-editor.git')).toEqual(repository)
-  expect(parseRepositoryInput('https://github.com/lvce-editor/lvce-editor/issues/1')).toEqual(repository)
+  expect(parseRepositoryInput(' lvce-editor/lvce-editor ')).toStrictEqual(repository)
+  expect(parseRepositoryInput('lvce-editor')).toStrictEqual(repository)
+  expect(parseRepositoryInput('https://github.com/lvce-editor/lvce-editor.git')).toStrictEqual(repository)
+  expect(parseRepositoryInput('https://github.com/lvce-editor/lvce-editor/issues/1')).toStrictEqual(repository)
   expect(parseRepositoryInput('')).toBeUndefined()
   expect(parseRepositoryInput('not a repository')).toBeUndefined()
   expect(parseRepositoryInput('a/b/c')).toBeUndefined()
@@ -37,27 +37,27 @@ test('formats repository and issue hashes', () => {
 
 test('parses repository hashes on the github route', () => {
   const base = 'https://lvce-editor.github.io/issues-view-worker/github/'
-  expect(parseRepositoryHash(`${base}#lvce-editor/lvce-editor`)).toEqual({
+  expect(parseRepositoryHash(`${base}#lvce-editor/lvce-editor`)).toStrictEqual({
     repository,
     type: 'repository',
   })
-  expect(parseRepositoryHash(`${base}#lvce-editor`)).toEqual({
+  expect(parseRepositoryHash(`${base}#lvce-editor`)).toStrictEqual({
     repository,
     type: 'repository',
   })
-  expect(parseRepositoryHash(`${base}#lvce-editor/lvce-editor/issues/42`)).toEqual({ issueNumber: 42, repository, type: 'repository' })
-  expect(parseRepositoryHash(`${base}#lvce-editor/issues/42`)).toEqual({
+  expect(parseRepositoryHash(`${base}#lvce-editor/lvce-editor/issues/42`)).toStrictEqual({ issueNumber: 42, repository, type: 'repository' })
+  expect(parseRepositoryHash(`${base}#lvce-editor/issues/42`)).toStrictEqual({
     issueNumber: 42,
     repository,
     type: 'repository',
   })
-  expect(parseRepositoryHash(base)).toEqual({ type: 'none' })
-  expect(parseRepositoryHash(`${base}#`)).toEqual({ type: 'none' })
-  expect(parseRepositoryHash('https://lvce-editor.github.io/x/#lvce-editor/a')).toEqual({ type: 'none' })
-  expect(parseRepositoryHash(`${base}#a/b/issues/0`)).toEqual({
+  expect(parseRepositoryHash(base)).toStrictEqual({ type: 'none' })
+  expect(parseRepositoryHash(`${base}#`)).toStrictEqual({ type: 'none' })
+  expect(parseRepositoryHash('https://lvce-editor.github.io/x/#lvce-editor/a')).toStrictEqual({ type: 'none' })
+  expect(parseRepositoryHash(`${base}#a/b/issues/0`)).toStrictEqual({
     type: 'invalid',
   })
-  expect(parseRepositoryHash(`${base}#a//b`)).toEqual({ type: 'invalid' })
-  expect(parseRepositoryHash(`${base}#%E0%A4%A`)).toEqual({ type: 'invalid' })
-  expect(parseRepositoryHash('not a url')).toEqual({ type: 'none' })
+  expect(parseRepositoryHash(`${base}#a//b`)).toStrictEqual({ type: 'invalid' })
+  expect(parseRepositoryHash(`${base}#%E0%A4%A`)).toStrictEqual({ type: 'invalid' })
+  expect(parseRepositoryHash('not a url')).toStrictEqual({ type: 'none' })
 })

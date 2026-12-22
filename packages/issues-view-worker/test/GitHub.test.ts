@@ -48,7 +48,7 @@ test('maps GitHub issue fields', () => {
         login: 'bob',
       },
     }),
-  ).toEqual({
+  ).toStrictEqual({
     assignees: [
       {
         avatarUrl: 'https://avatars.githubusercontent.com/u/2?v=4&s=40',
@@ -91,8 +91,8 @@ test('loads open and closed issues without pull requests', async () => {
     return json(state === 'closed' ? [issue(3, { state: 'closed' }), issue(4, { pull_request: {} })] : [issue(1), issue(2), issue(1)])
   })
   const issues = await client.loadIssues(repository)
-  expect(issues.map(({ number }) => number)).toEqual([1, 2, 3])
-  expect(urls).toEqual([
+  expect(issues.map(({ number }) => number)).toStrictEqual([1, 2, 3])
+  expect(urls).toStrictEqual([
     'https://api.github.com/repos/lvce-editor/example/issues?state=open&sort=updated&direction=desc&per_page=100&page=1',
     'https://api.github.com/repos/lvce-editor/example/issues?state=closed&sort=updated&direction=desc&per_page=30&page=1',
   ])
@@ -108,7 +108,7 @@ test('pages through open issues up to three pages', async () => {
     return json(Array.from({ length: 100 }, (_, index) => issue(page * 1000 + index)))
   })
   const issues = await client.loadIssues(repository)
-  expect(pages).toEqual(['1', '2', '3'])
+  expect(pages).toStrictEqual(['1', '2', '3'])
   expect(issues).toHaveLength(300)
 })
 
