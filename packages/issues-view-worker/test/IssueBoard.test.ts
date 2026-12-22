@@ -36,8 +36,8 @@ test('sorts columns by most recent update', () => {
     issue(3, { updatedAt: 'invalid' }),
     issue(4, { updatedAt: 'invalid' }),
   ])
-  expect(columns.map(({ id }) => id)).toEqual(['todo', 'in-progress', 'done'])
-  expect(columns[0].issues.map(({ number }) => number)).toEqual([2, 1, 4, 3])
+  expect(columns.map(({ id }) => id)).toStrictEqual(['todo', 'in-progress', 'done'])
+  expect(columns[0].issues.map(({ number }) => number)).toStrictEqual([2, 1, 4, 3])
 })
 
 test('filters by number, title, label, assignee, author and milestone', () => {
@@ -53,7 +53,7 @@ test('filters by number, title, label, assignee, author and milestone', () => {
   expect(matchesFilter(bug, 'bug alice')).toBe(true)
   expect(matchesFilter(bug, 'bob december')).toBe(true)
   expect(matchesFilter(bug, 'bug enhancement')).toBe(false)
-  expect(getColumns([bug, issue(1)], 'bug')[0].issues).toEqual([])
+  expect(getColumns([bug, issue(1)], 'bug')[0].issues).toStrictEqual([])
 })
 
 test('chooses readable label text colors', () => {

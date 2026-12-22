@@ -85,8 +85,8 @@ test('shows the repository picker without a repository', async () => {
   await instance.whenIdle()
   expect(getText(instance)).toContain('GitHubWelcome')
   expect(instance.renderTitle?.()).toBe('GitHub Issues')
-  expect(instance.saveState?.()).toEqual({})
-  expect(harness.loads).toEqual([])
+  expect(instance.saveState?.()).toStrictEqual({})
+  expect(harness.loads).toStrictEqual([])
 })
 
 test('loads the repository from the URL hash', async () => {
@@ -94,12 +94,12 @@ test('loads the repository from the URL hash', async () => {
   const instance = await createInstance(harness.host, harness.context)
   await instance.whenIdle()
   const state = instance.getState()
-  expect(harness.loads).toEqual(['lvce-editor/example'])
+  expect(harness.loads).toStrictEqual(['lvce-editor/example'])
   expect(state.loaded).toBe(true)
   expect(state.issues).toHaveLength(2)
   expect(getText(instance)).toContain('GitHubIssuesBoard')
   expect(instance.renderTitle?.()).toBe('lvce-editor/example · Issues')
-  expect(instance.saveState?.()).toEqual({
+  expect(instance.saveState?.()).toStrictEqual({
     owner: 'lvce-editor',
     repo: 'example',
   })
@@ -113,7 +113,7 @@ test('restores a saved repository and reflects it in the URL', async () => {
   })
   const instance = await createInstance(harness.host, harness.context)
   await instance.whenIdle()
-  expect(harness.loads).toEqual(['lvce-editor/saved'])
+  expect(harness.loads).toStrictEqual(['lvce-editor/saved'])
   expect(harness.href).toBe(`${base}#lvce-editor/saved`)
 })
 
@@ -132,7 +132,7 @@ test('opens, renders and closes an issue', async () => {
   expect(instance.getState().selectedIssueNumber).toBe(1)
   expect(getText(instance)).toContain('md:Body 1')
   expect(harness.href).toBe(`${base}#lvce-editor/example/issues/1`)
-  expect(instance.getContext?.()).toEqual({ issueDialogOpen: true })
+  expect(instance.getContext?.()).toStrictEqual({ issueDialogOpen: true })
   expect(instance.renderFocus?.({ issueDialogOpen: false }, { issueDialogOpen: true })).toBe('.GitHubIssueDialog')
 
   await instance.handleDialogKeyDown('Enter')
@@ -219,7 +219,7 @@ test('filters issues and opens another repository', async () => {
     repository: { owner: 'lvce-editor', repo: 'other' },
     repositoryInput: 'lvce-editor/other',
   })
-  expect(harness.loads).toEqual(['lvce-editor/example', 'lvce-editor/other'])
+  expect(harness.loads).toStrictEqual(['lvce-editor/example', 'lvce-editor/other'])
   expect(harness.href).toBe(`${base}#lvce-editor/other`)
 
   await instance.handleEvent?.({
@@ -256,7 +256,7 @@ test('shows unexpected load errors', async () => {
   const harness = createHarness(`${base}#lvce-editor/example`, () => Promise.reject(new Error('boom')))
   const instance = await createInstance(harness.host, harness.context)
   await instance.whenIdle()
-  expect(instance.getState().error).toEqual({
+  expect(instance.getState().error).toStrictEqual({
     kind: 'unknown',
     message: 'Could not load GitHub issues.',
   })
